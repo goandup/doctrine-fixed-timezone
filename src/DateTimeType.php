@@ -34,15 +34,17 @@ class DateTimeType extends Base
     /**
      * {@inheritdoc}
      */
-    public function convertToDatabaseValue($value, AbstractPlatform $platform)
+    public function convertToDatabaseValue(mixed $value, AbstractPlatform $platform): ?string
     {
         if ($value === null) {
             return null;
         }
+
         if ($value instanceof DateTimeInterface) {
-            $value = TzConversion::convertToDB($value);
-            return $value->format($platform->getDateTimeFormatString());
+            return TzConversion::convertToDB($value)
+                ->format($platform->getDateTimeFormatString());
         }
+
         throw ConversionException::conversionFailedInvalidType(
             $value,
             $this->getName(),
@@ -54,9 +56,9 @@ class DateTimeType extends Base
     /**
      * {@inheritdoc}
      */
-    public function convertToPHPValue($value, AbstractPlatform $platform)
+    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?DateTime
     {
-        if ($value === null || $value instanceof DateTimeInterface) {
+        if ($value === null || $value instanceof DateTime) {
             return $value;
         }
 
@@ -69,10 +71,6 @@ class DateTimeType extends Base
         return $dateTime;
     }
 
-    public function requiresSQLCommentHint(AbstractPlatform $platform)
-    {
-        return true;
-    }
 
 
 }
